@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murzila Music — плеер</title><style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#14243d,#07070c 60%);color:#f4f4f9;font-family:'Segoe UI',system-ui,sans-serif;padding:26px 18px}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:26px;margin:0}.tag{color:#9c9cb2;margin:5px 0 22px}
+.card{background:rgba(16,16,23,.9);border:1px solid #262636;border-radius:20px;padding:22px;margin-bottom:16px}
+.cover{width:100%;height:220px;border-radius:14px;background:linear-gradient(135deg,#1c2740,#101018);display:grid;place-items:center;font-size:70px;margin-bottom:18px}
+.now{font-size:22px;font-weight:700}.artist{color:#9c9cb2;margin-top:4px}
+.bar{height:6px;background:#1c1c26;border-radius:99px;margin-top:20px;overflow:hidden}
+.fill{height:100%;width:0;background:#22c55e;transition:width .2s}
+.ctrls{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+button{background:#1c1c26;color:#f4f4f9;border:1px solid #35354a;border-radius:999px;width:56px;height:56px;font-size:20px;cursor:pointer}
+button.play{background:#22c55e;color:#07101c;border:0;width:68px;height:68px;font-size:26px}
+.list button{width:auto;height:auto;padding:10px 14px;font-size:14px;border-radius:10px;text-align:left}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input{background:#0b0d14;color:#f4f4f9;border:1px solid #303b52;border-radius:10px;padding:11px 14px;flex:1;min-width:220px}
+.add{background:#4da3ff;color:#07101c;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+</style></head><body><div class="wrap">
+<h1>Murzila Music</h1><div class="tag">Веб-плеер · свои треки</div>
+<div class="card"><div class="cover">♫</div><div class="now" id="now">Ничего не играет</div>
+<div class="artist" id="artist">Добавь ссылку на mp3 ниже</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="ctrls"><button id="prev">⏮</button><button class="play" id="play">▶</button><button id="next">⏭</button></div>
+<audio id="audio" style="width:100%;margin-top:16px" controls></audio></div>
+<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Добавить трек</h2>
+<div class="row"><input id="url" placeholder="https://.../track.mp3"><button class="add" id="add">Добавить</button></div>
+<div class="list" id="list" style="margin-top:12px"></div></div>
+</div>
+<script>
+const audio=document.getElementById('audio');let tracks=JSON.parse(localStorage.getItem('murzila_tracks')||'[]'),idx=-1;
+function save(){localStorage.setItem('murzila_tracks',JSON.stringify(tracks))}
+function render(){document.getElementById('list').innerHTML=tracks.map((t,i)=>'<button data-i="'+i+'">'+(i+1)+'. '+esc(t)+'</button>').join(' ')||'<span style="color:#666">Нет треков</span>';
+ document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>play(+b.dataset.i));}
+function esc(s){return String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function play(i){if(!tracks[i])return;idx=i;audio.src=tracks[i];audio.play();document.getElementById('now').textContent=tracks[i].split('/').pop();document.getElementById('artist').textContent='Трек '+(i+1)+' из '+tracks.length;}
+document.getElementById('add').onclick=()=>{const u=document.getElementById('url').value.trim();if(!u)return;tracks.push(u);save();render();document.getElementById('url').value='';if(idx<0)play(0);};
+document.getElementById('play').onclick=()=>{if(idx<0&&tracks.length)play(0);else audio.paused?audio.play():audio.pause();};
+document.getElementById('next').onclick=()=>play((idx+1)%tracks.length);
+document.getElementById('prev').onclick=()=>play((idx-1+tracks.length)%tracks.length);
+audio.ontimeupdate=()=>{if(audio.duration)document.getElementById('fill').style.width=(audio.currentTime/audio.duration*100)+'%'};
+audio.onplay=()=>document.getElementById('play').textContent='⏸';
+audio.onpause=()=>document.getElementById('play').textContent='▶';
+render();
+</script></body></html>
